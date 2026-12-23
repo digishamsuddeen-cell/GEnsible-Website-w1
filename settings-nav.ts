@@ -1,0 +1,2 @@
+import type { Settings } from "./settings-defaults";
+export const SETTINGS_NAV: [keyof Settings, string][] = [["hero", "Hero"], ["banner", "Banner"], ["offer", "Offer poster"], ["rail", "Clothes rail"], ["collections", "Collections"], ["story", "Story"], ["brand", "Logo and announcements"], ["social", "Social links"], ["contact", "Contact"], ["shipping", "Shipping and payment"], ["sizeChart", "Size chart"], ["policies", "Policies"], ["analytics", "Analytics"]];
