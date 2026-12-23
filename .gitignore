@@ -1,0 +1,21 @@
+# Installed packages and build output
+node_modules
+.next
+*.tsbuildinfo
+next-env.d.ts
+__pycache__
+
+# Customer data, orders and uploads. Never commit these.
+.data
+storage
+
+# Passwords and keys. Only .env.example belongs in the repository.
+.env*
+!.env.example
+.claude/settings.local.json
+
+# Exported copies and retired photos
+/GENSIBLE-website.*
+/gensible-website*.zip
+/assets-src/old-model
+/assets-src/*.jpg
