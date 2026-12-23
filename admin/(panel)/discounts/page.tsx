@@ -1,0 +1,14 @@
+import { deleteDiscountAction, saveDiscountAction, toggleDiscountAction } from "../../actions";
+import { F, Page, td, th } from "@/components/admin/bits";
+import { ActButton, ActionForm } from "@/components/admin/ui";
+import { requireAdmin } from "@/lib/auth";
+import { q } from "@/lib/db";
+import { dateOnly, money } from "@/lib/format";
+export default async function Discounts() {
+  await requireAdmin();
+  const rows = await q("select * from discount_codes order by id desc");
+  const state = (d: any) => !d.active ? "Off" : d.expires_at && new Date(d.expires_at) < new Date() ? "Expired" : d.max_uses != null && d.used >= d.max_uses ? "Used up" : "Live";
+  return <Page title="Discount codes">
+    {rows.length ? <div className="mb-12 overflow-x-auto"><table className="w-full"><thead><tr className="border-b border-ink">{["Code", "Discount", "Minimum spend", "Used", "Ends", "State", ""].map((h, i) => <th key={i} className={th}>{h}</th>)}</tr></thead><tbody>{rows.map((d) => <tr key={d.id} className="border-b border-line"><td className={`${td} label text-sm!`}>{d.code}</td><td className={td}>{d.kind === "percent" ? `${d.amount}%` : money(d.amount)}</td><td className={td}>{d.min_subtotal ? money(d.min_subtotal) : "None"}</td><td className={td}>{d.used}{d.max_uses != null && ` of ${d.max_uses}`}</td><td className={td}>{d.expires_at ? dateOnly(new Date(new Date(d.expires_at).getTime() - 1)) : "Never"}</td><td className={td}>{state(d)}</td><td className={`${td} space-x-4 whitespace-nowrap`}><ActButton act={toggleDiscountAction.bind(null, d.id, !d.active)}>{d.active ? "Switch off" : "Switch on"}</ActButton><ActButton act={deleteDiscountAction.bind(null, d.id)} confirm={{ title: "Delete this code?", text: `${d.code} will stop working straight away. Past orders are not affected.`, yes: "Delete code" }}>Delete</ActButton></td></tr>)}</tbody></table></div> : <p className="mb-12 border-y border-line py-8">No codes yet. Customers enter a code in their bag or at checkout.</p>}
+    <section className="max-w-3xl border border-ink p-6"><h2 className="label mb-4 text-base!">New code</h2><ActionForm action={saveDiscountAction} submit="Create code" reset><div className="grid gap-4 sm:grid-cols-3"><F label="Code"><input name="code" className="field uppercase" required maxLength={30} /></F><F label="Type"><select name="kind" className="field"><option value="percent">Percentage off</option><option value="fixed">Rupees off</option></select></F><F label="Amount"><input name="amount" className="field" inputMode="numeric" required /></F><F label="Minimum spend (₹)" hint="Optional"><input name="min" className="field" inputMode="numeric" /></F><F label="Total uses allowed" hint="Optional"><input name="max" className="field" inputMode="numeric" /></F><F label="Last day" hint="Optional"><input name="ends" type="date" className="field" /></F></div></ActionForm></section></Page>;
+}

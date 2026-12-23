@@ -1,0 +1,11 @@
+import { deleteCategoryAction, saveCategoryAction } from "../../actions";
+import { F, Page } from "@/components/admin/bits";
+import { ActButton, ActionForm } from "@/components/admin/ui";
+import { requireAdmin } from "@/lib/auth";
+import { q } from "@/lib/db";
+export default async function Categories() {
+  await requireAdmin();
+  const rows = await q("select c.*, (select count(*)::int from products p where p.category_id = c.id) n from categories c order by sort, id");
+  const fields = (c?: any) => <><input type="hidden" name="id" value={c?.id ?? ""} /><div className="grid gap-4 sm:grid-cols-[1fr_1fr_6rem]"><F label="Name"><input name="name" className="field" defaultValue={c?.name} required maxLength={60} /></F><F label="Web address"><input name="slug" className="field" defaultValue={c?.slug} placeholder="Follows the name" /></F><F label="Order"><input name="sort" className="field" inputMode="numeric" defaultValue={c?.sort ?? rows.length} /></F></div><F label="Description"><input name="description" className="field" defaultValue={c?.description} maxLength={300} /></F><label className="flex items-center gap-3"><input type="checkbox" name="visible" defaultChecked={c?.visible ?? true} className="size-4 accent-ink" />Show in the shop, with its products</label></>;
+  return <Page title="Categories"><p className="mb-8 max-w-xl text-mute">A category with no published products shows as “Not released yet” with an email sign-up. Sign-ups are listed under Subscribers.</p><div className="max-w-3xl space-y-6">{rows.map((c) => <section key={c.id} className="border border-line p-6"><ActionForm action={saveCategoryAction}>{fields(c)}</ActionForm><div className="mt-4 flex justify-between text-sm text-mute"><span>{c.n} product{c.n === 1 ? "" : "s"}</span><ActButton act={deleteCategoryAction.bind(null, c.id)} confirm={{ title: "Delete this category?", text: `${c.name} will be removed from the shop and the menu.`, yes: "Delete category" }}>Delete</ActButton></div></section>)}<section className="border border-ink p-6"><h2 className="label mb-4 text-base!">New category</h2><ActionForm action={saveCategoryAction} submit="Add category" reset>{fields()}</ActionForm></section></div></Page>;
+}
